@@ -1,8 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
-import { TimeInputs } from './components/TimeInput';
-import { ScheduleButton } from './components/ScheduleButton';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { AlertCircleIcon } from '@hugeicons/core-free-icons';
+import { TimeInputs } from './components/TimeInputs';
+import { ScheduleActionBtn } from './components/ScheduleActionBtn';
 import { TimerDisplay } from './components/TimerDisplay';
-import { StatusIndicator } from './components/StatusIndicator';
+import { StatusBadge } from './components/StatusBadge';
 import { useShutdown } from './hooks/useShutdown';
 import { useTimer } from './hooks/useTimer';
 import { toSeconds, validateTime } from './utils/time';
@@ -53,27 +58,37 @@ function App() {
   const isTimeValid = validateTime(hours, minutes, seconds);
 
   return (
-    <div className="app">
-      <div className="card">
-        <header className="card-header">
-          <h1 className="title">Shutdown Scheduler</h1>
-          <p className="subtitle">Schedule a system shutdown with a countdown timer</p>
-        </header>
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <Card className="w-full max-w-lg shadow-xl">
+        <CardHeader className="text-center space-y-2">
+          <CardTitle className="text-3xl font-bold">Shutdown Scheduler</CardTitle>
+          <CardDescription className="text-base">
+            Schedule a system shutdown with a countdown timer
+          </CardDescription>
+        </CardHeader>
 
-        <StatusIndicator
-          isScheduled={shutdownState.isScheduled}
-          remainingSeconds={totalSeconds}
-        />
+        <Separator />
 
-        {error && <div className="error-message">{error}</div>}
+        <CardContent className="space-y-6 pt-6">
+          <StatusBadge
+            isScheduled={shutdownState.isScheduled}
+          />
 
-        <div className="card-body">
+          {error && (
+            <Alert variant="destructive">
+              <HugeiconsIcon icon={AlertCircleIcon} className="size-4" data-icon="inline-start" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
           {shutdownState.isScheduled ? (
             <TimerDisplay totalSeconds={totalSeconds} isRunning={isRunning} />
           ) : (
-            <>
-              <div className="input-section">
-                <label className="input-label">Set shutdown duration</label>
+            <div className="space-y-4">
+              <div className="space-y-2 text-center">
+                <p className="text-sm font-medium text-foreground">
+                  Set shutdown duration
+                </p>
                 <TimeInputs
                   hours={hours}
                   minutes={minutes}
@@ -85,27 +100,31 @@ function App() {
                 />
               </div>
 
-              <div className="hint">
+              <p className="text-xs text-center text-muted-foreground">
                 Enter hours, minutes, and seconds until shutdown
-              </div>
-            </>
+              </p>
+            </div>
           )}
-        </div>
+        </CardContent>
 
-        <footer className="card-footer">
-          <ScheduleButton
+        <Separator />
+
+        <CardFooter className="pt-6">
+          <ScheduleActionBtn
             isScheduled={shutdownState.isScheduled}
             isLoading={isLoading}
             disabled={!shutdownState.isScheduled && !isTimeValid}
             onSchedule={handleSchedule}
             onCancel={handleCancel}
           />
-        </footer>
-      </div>
+        </CardFooter>
+      </Card>
 
       {shutdownState.targetTime && (
-        <div className="target-time">
-          Shutdown at: {shutdownState.targetTime.toLocaleTimeString()}
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2">
+          <div className="bg-muted/50 backdrop-blur-sm border border-border rounded-lg px-4 py-2 text-sm">
+            Shutdown at: {shutdownState.targetTime.toLocaleTimeString()}
+          </div>
         </div>
       )}
     </div>
