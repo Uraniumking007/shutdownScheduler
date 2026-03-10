@@ -1,4 +1,7 @@
 import React from 'react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 interface TimeInputsProps {
   hours: number;
@@ -17,6 +20,7 @@ interface TimeInputProps {
   disabled?: boolean;
   min?: number;
   max?: number;
+  autoFocus?: boolean;
 }
 
 const TimeInput: React.FC<TimeInputProps> = ({
@@ -26,6 +30,7 @@ const TimeInput: React.FC<TimeInputProps> = ({
   disabled = false,
   min = 0,
   max = 59,
+  autoFocus = false,
 }) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
@@ -45,10 +50,13 @@ const TimeInput: React.FC<TimeInputProps> = ({
   };
 
   return (
-    <div className="time-input-wrapper">
-      <input
+    <div className="flex flex-col items-center gap-2">
+      <Input
         type="number"
-        className="time-input"
+        className={cn(
+          "w-24 h-20 text-center text-3xl font-semibold tabular-nums",
+          "focus:scale-105 transition-transform duration-200"
+        )}
         value={value === 0 ? '' : value}
         onChange={handleChange}
         onFocus={handleFocus}
@@ -56,8 +64,9 @@ const TimeInput: React.FC<TimeInputProps> = ({
         min={min}
         max={max}
         placeholder="0"
+        autoFocus={autoFocus}
       />
-      <span className="time-input-label">{label}</span>
+      <Label className="text-sm text-muted-foreground font-medium">{label}</Label>
     </div>
   );
 };
@@ -72,7 +81,7 @@ export const TimeInputs: React.FC<TimeInputsProps> = ({
   disabled = false,
 }) => {
   return (
-    <div className="time-inputs">
+    <div className="flex items-center justify-center gap-3">
       <TimeInput
         label="Hours"
         value={hours}
@@ -81,7 +90,7 @@ export const TimeInputs: React.FC<TimeInputsProps> = ({
         min={0}
         max={23}
       />
-      <span className="time-separator">:</span>
+      <span className="text-3xl font-light text-muted-foreground pb-6">:</span>
       <TimeInput
         label="Minutes"
         value={minutes}
@@ -89,8 +98,9 @@ export const TimeInputs: React.FC<TimeInputsProps> = ({
         disabled={disabled}
         min={0}
         max={59}
+        autoFocus
       />
-      <span className="time-separator">:</span>
+      <span className="text-3xl font-light text-muted-foreground pb-6">:</span>
       <TimeInput
         label="Seconds"
         value={seconds}
